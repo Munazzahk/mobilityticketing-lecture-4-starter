@@ -1,4 +1,4 @@
-# Lecture 5 – NoSQL Journey Search
+﻿# Lecture 5 â€“ NoSQL Journey Search
 
 ## Document model and boundary
 
@@ -54,5 +54,5 @@ docker compose exec -T mongo mongosh --quiet --file /scripts/lecture05/updates.j
 - [Search tests](../../../database/mongodb/lecture05/search_tests.js)
 - [Cancellation](../../../database/mongodb/lecture05/updates.js)
 - [Document model and fixture](../../../database/mongodb/lecture05/setup.js)
-- [Search results](search-results.txt)
-- [Update results](update-results.txt)
+- [Search results](../../../docs/evidence/lecture05/search-results.txt)
+- [Update results](../../../docs/evidence/lecture05/update-results.txt)

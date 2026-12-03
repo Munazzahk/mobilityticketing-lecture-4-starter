@@ -1,4 +1,4 @@
-# Lecture 6 – Redis Journey Search Cache
+﻿# Lecture 6 â€“ Redis Journey Search Cache
 
 ## Implementation
 
@@ -71,5 +71,5 @@ docker compose up -d --wait redis
 - [Cache implementation](../../../database/redis/lecture06/CacheLab/CachedJourneySearch.cs)
 - [Test program](../../../database/redis/lecture06/CacheLab/Program.cs)
 - [MongoDB source](../../../database/redis/lecture06/CacheLab/MongoJourneySearch.cs)
-- [Cache test results](cache-results.txt)
-- [Redis failure results](failure-results.txt)
+- [Cache test results](../../../docs/evidence/lecture06/cache-results.txt)
+- [Redis failure results](../../../docs/evidence/lecture06/failure-results.txt)

@@ -1,3 +1,76 @@
+# Compulsory Assignment 2 – Review Guide
+
+## MobilityTicketing
+
+This assignment extends the previous MobilityTicketing work with document databases, key-value caching, database design optimization, query optimization and transactional concurrency control.
+
+## Implementation and evidence
+
+| Topic | Documentation | Test evidence |
+|---|---|---|
+| NoSQL databases | [Document model and journey search](assignment2/lecture05-06/database/mongodb/lecture05/README.md) | [Search tests](assignment2/lecture05-06/docs/evidence/lecture05/search-results.txt), [Cancellation](assignment2/lecture05-06/docs/evidence/lecture05/update-results.txt) |
+| Key-value stores | [Redis cache-aside implementation](assignment2/lecture05-06/database/redis/lecture06/README.md) | [Cache tests](assignment2/lecture05-06/docs/evidence/lecture06/cache-results.txt), [Failure handling](assignment2/lecture05-06/docs/evidence/lecture06/failure-results.txt) |
+| Database design optimization | [Design](assignment2/lecture07/docs/design.md) | [Measurements and tests](assignment2/lecture07/docs/evidence/lecture07/README.md) |
+| Query optimization | [Query and index experiments](assignment2/lecture08/docs/evidence.md) | [Correctness checks](assignment2/lecture08/docs/final-correctness-results.txt) |
+| Transactions | [Booking implementation](assignment2/lecture09/sql/book.sql) | [Transaction and concurrency evidence](assignment2/lecture09/docs/evidence.md) |
+
+## Setup and reproduction
+
+Docker Desktop with Docker Compose is required. The Redis cache application additionally requires a compatible .NET 8 SDK/runtime.
+
+Each exercise has an independent environment. Run the commands from the corresponding lecture directory and stop the environment with `docker compose down` before starting another exercise.
+
+- [Lecture 5–6 setup](assignment2/lecture05-06/README.md)
+- [Lecture 7 setup](assignment2/lecture07/README.md)
+- [Lecture 8 setup](assignment2/lecture08/README.md)
+- [Lecture 9 setup](assignment2/lecture09/README.md)
+
+Detailed reproduction commands and reset instructions are included in the linked documentation.
+
+## Two design decisions worth discussing
+
+### 1. Live projection instead of loading complete entities
+
+The route overview uses an EF Core projection rather than loading routes and their associated trip entities through lazy loading.
+
+This reduces database roundtrips and entity materialization while preserving live results and routes with zero matching departures.
+
+For the large fixture containing 200 routes and 100,000 trips, the number of executed read commands decreased from 201 to 1. All 12 selected live-board tests passed.
+
+[Supporting evidence](assignment2/lecture07/docs/evidence/lecture07/README.md)
+
+### 2. Atomic conditional reservation with idempotent booking
+
+The booking function combines a conditional UPDATE with request-specific transaction-level advisory locking.
+
+A separate availability read followed by an unconditional write could use stale information. The conditional UPDATE instead checks capacity and reserves the seat atomically.
+
+The concurrency experiments demonstrate that competing requests cannot overbook the last seat, rollback releases the reservation, and identical requests return the same booking ID.
+
+[Supporting evidence](assignment2/lecture09/docs/evidence.md)
+
+## Additional optimization results
+
+The departure-search query uses a half-open UTC timestamp range and a composite partial index. Median execution time decreased from 16.834 ms to 0.179 ms for R-7 and from 38.378 ms to 0.291 ms for R-0.
+
+All four correctness checks passed.
+
+## Limitation and next step
+
+The Redis cache uses a 20-second TTL and explicit invalidation. Source changes can therefore temporarily produce stale search results.
+
+A useful next step is to implement event-driven invalidation across affected search keys and evaluate freshness under concurrent requests.
+
+[Cache evidence](assignment2/lecture05-06/docs/evidence/lecture06/cache-results.txt)
+
+## Submission
+
+Repository: https://github.com/Munazzahk/mobilityticketing-lecture-4-starter
+
+The exact submitted commit hash is provided with the assignment submission.
+
+---
+
 # Compulsory Assignment 1 review guide
 
 **Group member:** Munazzah Khurshid
@@ -68,52 +141,3 @@ The Lecture 2 issue register identifies concurrent purchases as an open issue. A
 
 **Evidence:** Lecture 2 integrity map and issue register.
 https://github.com/Munazzahk/mobilityticketing-lecture-2-starter/blob/main/docs/integrity-map.md 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-# MobilityTicketing: Lecture 4 starter
-
-Give products stable IDs without breaking existing tickets or the application code that still uses product codes.
-
-You need Docker Desktop with Compose. Start the database from this directory:
-
-```bash
-docker compose up -d
-docker compose ps
-```
-
-Connect at `localhost:5432` with database, user and password `mobility`. Stop other lecture containers first if they use the same port.
-
-Read [the lab](docs/lab.md) for the tasks and commands. You will find:
-
-- the starting schema and data in `database/postgres/init/`;
-- migration examples to complete in `database/postgres/migrations/`;
-- queries, inserts and experiments in `database/postgres/experiments/lecture04/`.
-
-The database contains three tickets covering two products. One DAY ticket was bought for 65 DKK; the catalogue now lists 80 DKK. Your migration must keep the price paid.
-
-Leave the initialization files unchanged and put your changes in migrations. If you use your own repository, keep your earlier constraints and check for reporting views or functions that depend on the columns you change.
-
-To stop the database:
-
-```bash
-docker compose down
-```
-
-To discard your lab data and load the starting data again:
-
-```bash
-docker compose down -v
-docker compose up -d
-```
